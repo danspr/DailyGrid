@@ -71,7 +71,8 @@ cp .env.example .env
 
 | Variable | Description | Default |
 | --- | --- | --- |
-| `PORT` | HTTP port exposed by Express | `3000` |
+| `PORT` | Internal HTTP port exposed by Express | `3000` |
+| `PUBLISH_PORT` | Host port published by Docker Compose (mapped to container port `3000`) | `3000` |
 | `APP_URL` | Public URL where DailyGrid is hosted | `http://localhost:3000` |
 | `DATA_DIR` | Directory storing `miqati.sqlite` (and WAL files) | `./data` (Docker: `/app/data`) |
 | `BACKUP_DIR` | Directory storing SQLite backups | `./backups` (Docker: `/app/backups`) |
@@ -117,17 +118,25 @@ npm run build:server
    Edit `.env`:
 
    ```env
-   PORT=3000
+   PUBLISH_PORT=8080
    APP_URL=https://your-domain.example
    LOCAL_ADMIN_USERNAME=admin
    LOCAL_ADMIN_PASSWORD=your-strong-password
    SESSION_SECRET=replace-with-a-long-random-string
    ```
 
+   *(Set `PUBLISH_PORT` to whichever host port you want Docker to expose, e.g., `3000` or `8080`. Inside the container, Express always listens on `3000`.)*
+
 2. **Build and start the container**:
 
    ```bash
    docker compose up -d --build
+   ```
+
+   Or override the published port on the command line:
+
+   ```bash
+   PUBLISH_PORT=8080 docker compose up -d --build
    ```
 
    Docker mounts `./data:/app/data` and `./backups:/app/backups` so your SQLite database and backups live outside the container filesystem.
@@ -136,7 +145,7 @@ npm run build:server
 
    ```bash
    docker compose ps
-   curl http://localhost:3000/api/health
+   curl http://localhost:${PUBLISH_PORT:-3000}/api/health
    ```
 
    Example `/api/health` response:
@@ -158,10 +167,11 @@ npm run build:server
 ```bash
 docker build -t dailygrid:latest .
 
+# Replace 8080 with your desired host publish port
 docker run -d \
   --name dailygrid \
   --restart unless-stopped \
-  -p 3000:3000 \
+  -p 8080:3000 \
   -v "$(pwd)/data:/app/data" \
   -v "$(pwd)/backups:/app/backups" \
   -e LOCAL_ADMIN_USERNAME=admin \

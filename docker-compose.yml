@@ -6,7 +6,7 @@ services:
     container_name: dailygrid
     restart: unless-stopped
     ports:
-      - "${PORT:-3000}:3000"
+      - "${PUBLISH_PORT:-3000}:3000"
     environment:
       NODE_ENV: production
       PORT: "3000"
