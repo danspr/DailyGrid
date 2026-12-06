@@ -1,0 +1,6 @@
+{
+  "name": "Miqati — Prayer & Purchase Planner",
+  "description": "Offline-first personal Muslim prayer habit tracker with location-based adhan reminders and purchase wishlist installment planner.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
